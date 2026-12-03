@@ -7,8 +7,16 @@ use App\Http\Controllers\Api\AuthController; // new controller import
 
 
 // Public Routes (without login but with role check)
+
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/register/patient', [AuthController::class, 'registerPatient']);
+Route::post('/register/doctor', [AuthController::class, 'registerDoctor']);
+Route::post('/register/nurse', [AuthController::class, 'registerNurse']);
+Route::post('/register/admin', [AuthController::class, 'registerAdmin']);
+
+
+
+
 
 // Protected Routes (only accessible after login)
 Route::middleware('auth:sanctum')->group(function () {
