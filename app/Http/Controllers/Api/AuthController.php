@@ -10,7 +10,7 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    // 1. Login Function (UI එකේ හැම role එකකටම)
+    // 1. Login Function (UI all roles)
     public function login(Request $request)
     {
         $request->validate([
@@ -21,21 +21,21 @@ class AuthController extends Controller
 
         $user = User::where('email', $request->email)->first();
 
-        // User ව නැත්නම් හෝ Password එක වැරදි නම්
+        // if not user or password is incorrect
         if (! $user || ! Hash::check($request->password, $user->password)) {
             throw ValidationException::withMessages([
                 'email' => ['The provided credentials are incorrect.'],
             ]);
         }
 
-        // Login වෙන්න හදන role එක සහ user ගේ role එක ගැලපෙනවද බලමු
+        // login user and check role
         if ($user->role !== $request->role) {
             throw ValidationException::withMessages([
                 'role' => ['You do not have permission to login as ' . $request->role],
             ]);
         }
 
-        // Sanctum Token එක හදන්න
+        //create sactum token for user
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([
@@ -69,7 +69,7 @@ class AuthController extends Controller
         'role' => 'patient',
     ]);
 
-    // මේ data ටික පස්සේ අපි වෙනම patient_profiles table එකකට දාමු. දැනට අපි මේක simple කරමු.
+    
 
     $token = $user->createToken('auth_token')->plainTextToken;
 
@@ -107,8 +107,7 @@ class AuthController extends Controller
         'role' => 'doctor',
     ]);
 
-    // Admin approval එකක් නැතුව login වෙන්න බැරි වෙන්න පස්සේ අපි status column එකක් දාමු.
-    // දැනට අපි login වෙන්න දෙමු.
+  
 
     return response()->json([
         'message' => 'Doctor registration submitted. Please wait for admin approval.',
@@ -164,7 +163,7 @@ class AuthController extends Controller
         'password' => 'required|string|min:6|confirmed',
     ]);
 
-    // Invite code එක check කරන්න
+    // Invite code  check 
     if ($request->invite_code !== 'ADM-7Q4K-22XP') {
         return response()->json(['message' => 'Invalid invite code'], 403);
     }

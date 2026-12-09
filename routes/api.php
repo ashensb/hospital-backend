@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController; // new controller import
+use App\Http\Controllers\Api\Admin\StaffController;
 
 
 
@@ -19,10 +20,18 @@ Route::post('/register/admin', [AuthController::class, 'registerAdmin']);
 
 
 // Protected Routes (only accessible after login)
+
+
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
+});
+
+Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
+
+    Route::apiResource('staff', StaffController::class);
+    
 });
