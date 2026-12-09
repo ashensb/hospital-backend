@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController; 
 use App\Http\Controllers\Api\Admin\StaffController;
 use App\Http\Controllers\Api\Admin\DepartmentController;
+use App\Http\Controllers\Api\Admin\DashboardController;
 
 
 
@@ -36,7 +37,8 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
-
+  
+    Route::get('/dashboard-stats', [DashboardController::class, 'index']);
     Route::apiResource('staff', StaffController::class);
     Route::apiResource('departments', DepartmentController::class);
    
