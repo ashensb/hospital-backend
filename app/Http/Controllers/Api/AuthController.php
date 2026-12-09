@@ -44,6 +44,10 @@ class AuthController extends Controller
             'user' => $user
         ]);
     }
+
+
+
+
        // Patient Registration
      public function registerPatient(Request $request)
   {
@@ -80,6 +84,9 @@ class AuthController extends Controller
     ], 201);
   }
 
+
+
+
   // 3. Doctor Registration 
    public function registerDoctor(Request $request)
   {
@@ -115,6 +122,9 @@ class AuthController extends Controller
   }
 
 
+
+
+
     // 4. Nurse Registration 
     public function registerNurse(Request $request)
    {
@@ -146,6 +156,9 @@ class AuthController extends Controller
         'message' => 'Nurse registration submitted. Please wait for admin approval.',
     ], 201);
   }
+
+
+
 
 
     // 5. Admin Registration 
@@ -184,6 +197,10 @@ class AuthController extends Controller
   }
 
 
+
+
+
+
     // 3. Logout Function
     public function logout(Request $request)
     {
@@ -191,5 +208,57 @@ class AuthController extends Controller
         $request->user()->currentAccessToken()->delete();
         
         return response()->json(['message' => 'Logged out successfully']);
+    }
+
+
+
+
+
+    // 6. Profile Update 
+    public function updateProfile(Request $request)
+    {
+        $user = $request->user();
+
+        $request->validate([
+            'first_name' => 'required|string|max:255',
+            'last_name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email,' . $user->id,
+            'phone' => 'nullable|string',
+        ]);
+
+        $user->update([
+            'first_name' => $request->first_name,
+            'last_name' => $request->last_name,
+            'email' => $request->email,
+            'phone' => $request->phone,
+        ]);
+
+        return response()->json(['message' => 'Profile updated successfully', 'user' => $user]);
+    }
+
+
+
+
+
+    // 7. Password Update 
+    public function updatePassword(Request $request)
+    {
+        $request->validate([
+            'current_password' => 'required',
+            'new_password' => 'required|string|min:8|confirmed',
+        ]);
+
+        $user = $request->user();
+
+        // check current password
+        if (!Hash::check($request->current_password, $user->password)) {
+            return response()->json(['message' => 'Current password is incorrect'], 400);
+        }
+
+        $user->update([
+            'password' => Hash::make($request->new_password)
+        ]);
+
+        return response()->json(['message' => 'Password updated successfully']);
     }
 }

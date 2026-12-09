@@ -14,12 +14,9 @@ class StaffController extends Controller
     public function index()
     {
         // remove patients and get only doctors and nurses
-        $staff = User::whereIn('role', ['doctor', 'nurse'])->latest()->get();
-        
+         $staff = User::with('department')->whereIn('role', ['doctor', 'nurse'])->latest()->get();
         return response()->json($staff);
     }
-
-
 
 
 
@@ -36,6 +33,7 @@ class StaffController extends Controller
             'role' => 'required|in:doctor,nurse',
             'staff_id' => 'required|string|unique:users',
             'password' => 'required|string|min:8',
+            'department_id' => 'nullable|exists:departments,id',
         ]);
 
         $user = User::create([
@@ -46,7 +44,8 @@ class StaffController extends Controller
             'role' => $request->role,
             'staff_id' => $request->staff_id,
             'password' => Hash::make($request->password),
-            'status' => 'approved' 
+            'status' => 'approved',
+            'department_id' => $request->department_id,
         ]);
 
         return response()->json(['message' => 'Staff member created successfully', 'staff' => $user], 201);
@@ -79,6 +78,7 @@ class StaffController extends Controller
             'role' => 'required|in:doctor,nurse',
             'staff_id' => ['required', 'string', Rule::unique('users')->ignore($staff->id)],
             'password' => 'nullable|string|min:8', 
+            'department_id' => 'nullable|exists:departments,id',
         ]);
 
         $data = [
@@ -88,6 +88,7 @@ class StaffController extends Controller
             'phone' => $request->phone,
             'role' => $request->role,
             'staff_id' => $request->staff_id,
+            'department_id' => $request->department_id,
         ];
 
         if ($request->filled('password')) {
